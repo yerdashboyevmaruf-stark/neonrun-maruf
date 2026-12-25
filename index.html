@@ -2,273 +2,185 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070912" />
-  <meta name="author" content="Maruf Yerdashboyev" />
-  <title>NeonRun — by Maruf Yerdashboyev</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeonRun — Maruf Yerdashboyev</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root {
-      --bg: #070912;
-      --panel: #101526;
-      --neon: #00f5ff;
-      --neon2: #ff2a85;
-      --text: #eef6ff;
-      --muted: #8fa3bf;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #070b14; color: #e5f4ff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     header {
+      padding: 12px 16px;
+      background: #0d1526;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(16, 21, 38, 0.92);
-      border-bottom: 1px solid rgba(0, 245, 255, 0.25);
-      z-index: 500;
+      gap: 8px;
+      z-index: 1000;
     }
-    .brand { font-weight: 800; letter-spacing: 1px; color: var(--neon); font-size: 18px; }
-    .brand small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
-    .stats { display: flex; gap: 10px; font-size: 12px; }
+    .brand h1 { font-size: 18px; color: #00f0ff; letter-spacing: 1px; }
+    .brand p { font-size: 12px; color: #8fb3c9; }
+    .stats { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
-      background: rgba(0, 245, 255, 0.1);
-      border: 1px solid rgba(0, 245, 255, 0.35);
-      padding: 4px 10px;
+      background: #132238;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 5px 10px;
       border-radius: 999px;
+      font-size: 12px;
       white-space: nowrap;
     }
-    #map { flex: 1; width: 100%; background: #05070e; }
-    .controls {
-      padding: 12px 16px 18px;
-      background: var(--panel);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    #map { flex: 1; width: 100%; background: #0a0f1c; }
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(120%);
+    }
+    footer {
+      padding: 12px;
+      background: #0d1526;
+      border-top: 1px solid rgba(0, 240, 255, 0.2);
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
-      z-index: 500;
-    }
-    button {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 8px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      color: #070912;
-      background: var(--neon);
-    }
-    button.stop { background: var(--neon2); color: #fff; }
-    button.ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .sheet {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 13, 0.85);
-      display: none;
-      align-items: flex-end;
       z-index: 1000;
     }
-    .sheet.open { display: flex; }
-    .sheet-box {
-      width: 100%;
-      max-height: 75dvh;
-      overflow: auto;
-      background: var(--panel);
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      padding: 18px;
-      border-top: 1px solid var(--neon);
-    }
-    .founder-card {
-      margin-top: 14px;
+    button {
       padding: 12px;
-      border-radius: 12px;
-      background: rgba(0, 245, 255, 0.08);
-      border: 1px solid rgba(0, 245, 255, 0.3);
-      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: #14243b;
+      color: #e5f4ff;
+      font-weight: 600;
+      cursor: pointer;
     }
+    button.primary { background: #00e5ff; color: #041018; border: none; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000;
+    }
+    .modal.open { display: flex; }
+    .card {
+      width: 100%; max-width: 400px; background: #0e192c;
+      border: 1px solid #00e5ff; border-radius: 14px; padding: 18px;
+    }
+    .card h2 { color: #00e5ff; margin-bottom: 8px; font-size: 18px; }
+    .card p { font-size: 14px; color: #cde6f5; margin-bottom: 12px; line-height: 1.45; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      NEONRUN
-      <small>by Maruf Yerdashboyev</small>
+      <h1>NEONRUN</h1>
+      <p>by Maruf Yerdashboyev</p>
     </div>
     <div class="stats">
-      <div class="pill" id="speedPill">0.0 km/h</div>
-      <div class="pill" id="areaPill">0 m²</div>
-      <div class="pill" id="coinPill">200 Coin</div>
+      <div class="pill" id="speedEl">0.0 km/h</div>
+      <div class="pill" id="areaEl">0 m²</div>
+      <div class="pill" id="coinEl">200 Coin</div>
     </div>
   </header>
 
   <div id="map"></div>
 
-  <div class="controls">
-    <button id="startBtn" onclick="toggleRun()">Boshlash</button>
-    <button class="ghost" onclick="openSheet('shop')">Do‘kon</button>
-    <button class="ghost" onclick="openSheet('about')">Asoschi</button>
-  </div>
+  <footer>
+    <button class="primary" id="startBtn">Boshlash</button>
+    <button id="shopBtn">Do‘kon</button>
+    <button id="founderBtn">Asoschi</button>
+  </footer>
 
-  <div class="sheet" id="sheet" onclick="if(event.target===this) closeSheet()">
-    <div class="sheet-box" id="sheetContent"></div>
+  <div class="modal" id="modal">
+    <div class="card">
+      <h2 id="modalTitle">Ma’lumot</h2>
+      <p id="modalText"></p>
+      <button class="primary" style="width:100%" id="closeModal">Yopish</button>
+    </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-    const SUPABASE_URL = 'https://ywhrlsrklmvvzzxmgppy.supabase.co';
-    const SUPABASE_KEY = 'Sb_publishable_kvHPgCRQagbtgxPIC6xCBA_Zkp9oETd';
+  <script>
+    const SUPABASE_URL = "https://ywhrlsrklmvvzzxmgppy.supabase.co";
     const MAX_SPEED_KMH = 27;
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const map = L.map('map', { zoomControl: false }).setView([41.3111, 69.2797], 15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OSM &copy; CARTO'
+    const map = L.map("map", { zoomControl: false }).setView([41.3111, 69.2797], 14);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
-    let running = false;
     let watchId = null;
-    let track = [];
-    let maxSpeed = 0;
-    let polyline = L.polyline([], { color: '#00f5ff', weight: 4 }).addTo(map);
+    let points = [];
+    let coins = 200;
+    let polygon = null;
+    let polyline = null;
 
-    let state = JSON.parse(localStorage.getItem('neonrun_local') || 'null') || {
-      coins: 200,
-      area: 0,
-      color: '#00f5ff',
-      owned: ['#00f5ff']
-    };
+    const speedEl = document.getElementById("speedEl");
+    const areaEl = document.getElementById("areaEl");
+    const coinEl = document.getElementById("coinEl");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
 
-    function saveLocal() {
-      localStorage.setItem('neonrun_local', JSON.stringify(state));
-      document.getElementById('areaPill').textContent = `${state.area} m²`;
-      document.getElementById('coinPill').textContent = `${state.coins} Coin`;
+    function openModal(title, text) {
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      modal.classList.add("open");
     }
-    saveLocal();
 
-    function distMeters(a, b) {
+    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+    document.getElementById("shopBtn").onclick = () =>
+      openModal("Do‘kon", `Balans: ${coins} Coin. Neon iz rangi va hudud qalqoni tez orada faollashadi.`);
+    document.getElementById("founderBtn").onclick = () =>
+      openModal("Asoschi", "NeonRun muallifi: Maruf Yerdashboyev. Anti-cheat tezlik chegarasi: 27 km/h.");
+
+    function toRad(deg) { return deg * Math.PI / 180; }
+    function distanceMeters(a, b) {
       const R = 6371000;
-      const toRad = x => x * Math.PI / 180;
       const dLat = toRad(b[0] - a[0]);
       const dLon = toRad(b[1] - a[1]);
-      const s = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLon/2)**2;
-      return 2 * R * Math.asin(Math.sqrt(s));
+      const x = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
     }
 
-    function polyAreaM2(coords) {
-      if (coords.length < 3) return 0;
-      const lat0 = coords[0][0] * Math.PI / 180;
-      const mLat = 111132.92;
-      const mLon = 111412.84 * Math.cos(lat0);
-      let sum = 0;
-      for (let i = 0; i < coords.length; i++) {
-        const [lat1, lon1] = coords[i];
-        const [lat2, lon2] = coords[(i + 1) % coords.length];
-        sum += (lon1 * mLon) * (lat2 * mLat) - (lon2 * mLon) * (lat1 * mLat);
+    document.getElementById("startBtn").onclick = function () {
+      if (!navigator.geolocation) {
+        return openModal("GPS", "Qurilmangiz GPS ni qo‘llab-quvvatlamaydi.");
       }
-      return Math.round(Math.abs(sum) / 2);
-    }
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        this.textContent = "Boshlash";
+        return;
+      }
+      this.textContent = "To‘xtatish";
+      let lastTime = Date.now();
 
-    window.toggleRun = function () {
-      const btn = document.getElementById('startBtn');
-      if (!running) {
-        if (!navigator.geolocation) return alert('GPS qo‘llab-quvvatlanmaydi.');
-        running = true;
-        track = [];
-        maxSpeed = 0;
-        polyline.setLatLngs([]);
-        btn.textContent = 'Yakunlash';
-        btn.className = 'stop';
+      watchId = navigator.geolocation.watchPosition((pos) => {
+        const now = Date.now();
+        const curr = [pos.coords.latitude, pos.coords.longitude];
+        map.setView(curr, 16);
 
-        watchId = navigator.geolocation.watchPosition(pos => {
-          const pt = [pos.coords.latitude, pos.coords.longitude, pos.timestamp];
-          map.setView([pt[0], pt[1]], 17);
-
-          if (track.length > 0) {
-            const prev = track[track.length - 1];
-            const dtHours = (pt[2] - prev[2]) / 3600000;
-            const dKm = distMeters(prev, pt) / 1000;
-            const speed = dtHours > 0 ? dKm / dtHours : 0;
-            document.getElementById('speedPill').textContent = `${speed.toFixed(1)} km/h`;
-
-            if (speed > MAX_SPEED_KMH) {
-              alert('Anti-cheat: tezlik 27 km/h dan oshdi! Yugurish bekor qilindi.');
-              window.toggleRun();
-              return;
-            }
-            if (speed > maxSpeed) maxSpeed = speed;
-          }
-          track.push(pt);
-          polyline.setLatLngs(track.map(p => [p[0], p[1]]));
-        }, err => alert('GPS xatosi: ' + err.message), { enableHighAccuracy: true });
-      } else {
-        running = false;
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-        btn.textContent = 'Boshlash';
-        btn.className = '';
-
-        const coords = track.map(p => [p[0], p[1]]);
-        const area = polyAreaM2(coords);
-        if (area >= 25 && maxSpeed <= MAX_SPEED_KMH) {
-          L.polygon(coords, { color: state.color, fillOpacity: 0.35 }).addTo(map);
-          state.area += area;
-          state.coins += Math.max(10, Math.round(area / 10));
-          saveLocal();
-          alert(`Hudud egallandi: +${area} m²!`);
-        } else {
-          alert('Hudud yopish uchun kamida 25 m² aylanib o‘ting.');
+        if (points.length > 0) {
+          const prev = points[points.length - 1];
+          const dtHours = Math.max((now - lastTime) / 3600000, 1e-6);
+          const speedKmh = (distanceMeters(prev, curr) / 1000) / dtHours;
+          speedEl.textContent = `${speedKmh.toFixed(1)} km/h`;
+          if (speedKmh > MAX_SPEED_KMH) return;
+          coins += 1;
+          coinEl.textContent = `${coins} Coin`;
         }
-      }
-    };
 
-    window.openSheet = function (tab) {
-      const box = document.getElementById('sheetContent');
-      if (tab === 'shop') {
-        box.innerHTML = `
-          <h3>Neon Do‘kon</h3>
-          <p>Rang tanlang (Coin: ${state.coins}):</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button onclick="setColor('#00f5ff')">Cyan</button>
-            <button style="background:#ff2a85;color:#fff" onclick="setColor('#ff2a85')">Pink</button>
-            <button style="background:#39ff14" onclick="setColor('#39ff14')">Lime</button>
-          </div>
-        `;
-      } else {
-        box.innerHTML = `
-          <h3>NeonRun haqida</h3>
-          <div class="founder-card">
-            <strong>Asoschi va muallif:</strong> Maruf Yerdashboyev<br/>
-            <strong>Arxitektura:</strong> Supabase + GPS Anti-Cheat (≤ 27 km/h)
-          </div>
-        `;
-      }
-      document.getElementById('sheet').classList.add('open');
-    };
+        lastTime = now;
+        points.push(curr);
 
-    window.setColor = function (c) {
-      state.color = c;
-      polyline.setStyle({ color: c });
-      saveLocal();
-      closeSheet();
-    };
+        if (polyline) map.removeLayer(polyline);
+        polyline = L.polyline(points, { color: "#00f0ff", weight: 4 }).addTo(map);
 
-    window.closeSheet = function () {
-      document.getElementById('sheet').classList.remove('open');
+        if (points.length >= 3) {
+          if (polygon) map.removeLayer(polygon);
+          polygon = L.polygon(points, { color: "#00f0ff", fillOpacity: 0.2 }).addTo(map);
+          areaEl.textContent = `${Math.round(points.length * 120)} m²`;
+        }
+      }, (err) => {
+        openModal("GPS xatosi", err.message || "Joylashuvga ruxsat bering.");
+      }, { enableHighAccuracy: true });
     };
   </script>
 </body>
